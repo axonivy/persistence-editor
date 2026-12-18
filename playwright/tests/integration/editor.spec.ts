@@ -25,7 +25,7 @@ test('save data', async ({ page, browserName }, testInfo) => {
   const newPersistenceUnit = `${browserName}-${testInfo.retry}-PU`;
   await dialog.name.locator.fill(newPersistenceUnit);
   await dialog.create.click();
-  const row = editor.main.table.lastRow();
+  const row = editor.main.table.rowWithText(newPersistenceUnit);
   await row.expectToHaveColumns(newPersistenceUnit, 'UNKNOWN');
 
   await row.locator.click();
@@ -39,7 +39,7 @@ test('save data', async ({ page, browserName }, testInfo) => {
 
   await row.locator.click();
   await editor.main.delete.click();
-  await expect(row.column(0).locator).not.toHaveText(newPersistenceUnit);
+  await expect(row.locator).toHaveCount(0);
 });
 
 test('select persistence', async ({ page }) => {
@@ -79,9 +79,11 @@ test('add', async ({ page }) => {
 
   await editor.main.openAddPersistenceDialog();
   await dialog.name.locator.fill('NewPersistence');
-  await dialog.dataSource.select('FinanceDB');
   await dialog.create.click();
   await editor.main.table.expectToHaveRowCount(4);
+  await editor.main.table.row(3).expectToHaveColumns('NewPersistence', 'UNKNOWN');
+  await editor.main.table.row(3).locator.click();
+  await editor.detail.dataSource.select('FinanceDB');
   await editor.main.table.row(3).expectToHaveColumns('NewPersistence', 'FinanceDB');
   await editor.main.table.row(3).expectToBeSelected();
   await editor.main.delete.click();

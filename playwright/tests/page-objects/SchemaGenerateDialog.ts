@@ -21,6 +21,6 @@ export class SchemaGenerateDialog {
     this.cancel = this.locator.getByRole('button', { name: 'Cancel' });
     this.execute = this.locator.getByRole('button', { name: 'Execute' });
     this.retry = this.locator.getByRole('button', { name: 'Retry' });
-    this.close = this.locator.getByRole('button', { name: 'Close' });
+    this.close = this.locator.getByRole('button', { name: 'Close', exact: true });
   }
 }
