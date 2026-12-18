@@ -53,11 +53,7 @@ export const Editor = ({ context, directSave }: PersistenceEditorProps) => {
   });
 
   useEffect(() => {
-    const dataDispose = client.onDataChanged(() => {
-      if (queryClient.isMutating({ mutationKey: queryKeys.saveData(context), exact: true }) === 0) {
-        return queryClient.invalidateQueries({ queryKey: queryKeys.data(context) });
-      }
-    });
+    const dataDispose = client.onDataChanged(() => queryClient.invalidateQueries({ queryKey: queryKeys.data(context) }));
     return () => {
       dataDispose.dispose();
     };
@@ -70,27 +66,19 @@ export const Editor = ({ context, directSave }: PersistenceEditorProps) => {
 
   const mutation = useMutation({
     mutationKey: queryKeys.saveData(context),
-    scope: { id: 'persistence-editor-save-data' },
-    mutationFn: async (data: Array<PersistenceData>) => client.saveData({ context, data, directSave: directSave ?? false }),
-    onSettled: () => {
-      if (queryClient.isMutating({ mutationKey: queryKeys.saveData(context), exact: true }) === 1) {
-        return queryClient.invalidateQueries({ queryKey: queryKeys.data(context) });
+    mutationFn: async (updateData: Unary<Array<PersistenceData>>) => {
+      const saveData = queryClient.setQueryData<PersistenceEditorData>(queryKeys.data(context), prevData => {
+        if (prevData) {
+          return { ...prevData, data: updateData(prevData.data) };
+        }
+        return undefined;
+      });
+      if (saveData) {
+        return client.saveData({ context, data: saveData.data, directSave: directSave ?? false });
       }
+      return Promise.resolve();
     }
   });
-  const setData = (updateData: Unary<Array<PersistenceData>>) => {
-    let newData: Array<PersistenceData> | undefined;
-    queryClient.setQueryData<PersistenceEditorData>(queryKeys.data(context), prevData => {
-      if (prevData) {
-        newData = updateData(prevData.data);
-        return { ...prevData, data: newData };
-      }
-      return undefined;
-    });
-    if (newData) {
-      mutation.mutate(newData);
-    }
-  };
 
   const detailRef = useRef<HTMLDivElement>(null);
   const hotkeys = useKnownHotkeys();
@@ -123,7 +111,7 @@ export const Editor = ({ context, directSave }: PersistenceEditorProps) => {
     <AppProvider
       value={{
         data: data.data,
-        setData,
+        setData: mutation.mutate,
         selectedIndex,
         setSelectedIndex,
         context: data.context,
