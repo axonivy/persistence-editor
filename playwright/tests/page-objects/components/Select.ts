@@ -19,6 +19,7 @@ export class Select {
   async select(option: string) {
     await this.locator.click();
     await this.options.getByText(option, { exact: true }).click();
+    await expect(this.locator).toHaveText(option);
   }
 
   async expectToHaveOptions(...options: Array<string>) {
