@@ -39,7 +39,7 @@ test('save data', async ({ page, browserName }, testInfo) => {
 
   await row.locator.click();
   await editor.main.delete.click();
-  await expect(row.column(0).locator).not.toHaveText(newPersistenceUnit);
+  await expect(row.locator).toHaveCount(0);
 });
 
 test('select persistence', async ({ page }) => {
