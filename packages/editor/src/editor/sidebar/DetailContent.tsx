@@ -62,6 +62,13 @@ const GeneralCollapsible = ({
   const { context, data } = useAppContext();
   const { t } = useTranslation();
   const dataSources = useMeta('meta/dataSources', context, []).data;
+  const dataSourceItems = dataSources.map(source => ({ label: source, value: source }));
+  if (!dataSources.includes('UNKNOWN')) {
+    dataSourceItems.push({ label: 'UNKNOWN', value: 'UNKNOWN' });
+  }
+  if (persistence.dataSource && !dataSourceItems.some(source => source.value === persistence.dataSource)) {
+    dataSourceItems.push({ label: persistence.dataSource, value: persistence.dataSource });
+  }
   return (
     <Collapsible defaultOpen={true}>
       <CollapsibleTrigger>{t('common.label.general')}</CollapsibleTrigger>
@@ -78,8 +85,8 @@ const GeneralCollapsible = ({
           <BasicField label={t('label.dataSource')}>
             <BasicSelect
               value={persistence.dataSource}
+              items={dataSourceItems}
               emptyItem={true}
-              items={dataSources.map(source => ({ label: source, value: source }))}
               onValueChange={value => handleAttributeChange('dataSource', value)}
             />
           </BasicField>

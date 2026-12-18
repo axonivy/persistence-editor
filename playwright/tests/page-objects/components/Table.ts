@@ -26,6 +26,10 @@ export class Table {
     return new Row(this.rows.last());
   }
 
+  rowWithText(text: string) {
+    return new Row(this.rows.filter({ hasText: text }));
+  }
+
   async addRow() {
     const totalRows = await this.rows.count();
     await this.page.getByRole('button', { name: 'Add row' }).click();
