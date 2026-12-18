@@ -66,6 +66,7 @@ export const Editor = ({ context, directSave }: PersistenceEditorProps) => {
 
   const mutation = useMutation({
     mutationKey: queryKeys.saveData(context),
+    scope: { id: 'persistence-editor-save-data' },
     mutationFn: async (updateData: Unary<Array<PersistenceData>>) => {
       const saveData = queryClient.setQueryData<PersistenceEditorData>(queryKeys.data(context), prevData => {
         if (prevData) {
