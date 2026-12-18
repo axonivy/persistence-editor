@@ -18,7 +18,9 @@ export class Select {
 
   async select(option: string) {
     await this.locator.click();
-    await this.options.getByText(option, { exact: true }).click();
+    const optionLocator = this.page.getByRole('option', { name: option, exact: true });
+    await expect(optionLocator).toBeVisible();
+    await optionLocator.click();
     await expect(this.locator).toHaveText(option);
   }
 
