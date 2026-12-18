@@ -67,19 +67,21 @@ export const Editor = ({ context, directSave }: PersistenceEditorProps) => {
   const mutation = useMutation({
     mutationKey: queryKeys.saveData(context),
     scope: { id: 'persistence-editor-save-data' },
-    mutationFn: async (updateData: Unary<Array<PersistenceData>>) => {
-      const saveData = queryClient.setQueryData<PersistenceEditorData>(queryKeys.data(context), prevData => {
-        if (prevData) {
-          return { ...prevData, data: updateData(prevData.data) };
-        }
-        return undefined;
-      });
-      if (saveData) {
-        return client.saveData({ context, data: saveData.data, directSave: directSave ?? false });
-      }
-      return Promise.resolve();
-    }
+    mutationFn: async (data: Array<PersistenceData>) => client.saveData({ context, data, directSave: directSave ?? false })
   });
+  const setData = (updateData: Unary<Array<PersistenceData>>) => {
+    let newData: Array<PersistenceData> | undefined;
+    queryClient.setQueryData<PersistenceEditorData>(queryKeys.data(context), prevData => {
+      if (prevData) {
+        newData = updateData(prevData.data);
+        return { ...prevData, data: newData };
+      }
+      return undefined;
+    });
+    if (newData) {
+      mutation.mutate(newData);
+    }
+  };
 
   const detailRef = useRef<HTMLDivElement>(null);
   const hotkeys = useKnownHotkeys();
@@ -112,7 +114,7 @@ export const Editor = ({ context, directSave }: PersistenceEditorProps) => {
     <AppProvider
       value={{
         data: data.data,
-        setData: mutation.mutate,
+        setData,
         selectedIndex,
         setSelectedIndex,
         context: data.context,
