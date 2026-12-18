@@ -35,7 +35,7 @@ export const AddPersistenceDialog = ({ table, children }: { table: Table<DataTab
       <BasicTooltip content={shortcut.label}>
         <DialogTrigger asChild>{children}</DialogTrigger>
       </BasicTooltip>
-      <DialogContent onCloseAutoFocus={e => e.preventDefault()}>
+      <DialogContent finalFocus={false}>
         <AddDialogContent table={table} closeDialog={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
